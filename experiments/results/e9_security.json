@@ -1,0 +1,63 @@
+{
+ "attacks": [
+  {
+   "attack": "А1. Виклик submitScore без ролі оракула (зловмисник)",
+   "outcome": "ВІДБИТО",
+   "detail": "('execution reverted: Error: VM Exception while processing transaction: reverted with custom error \\'AccessControlUnauthorizedAccount(\"0xA3EF381242dAdF7c01544813C302f07424D3e972\", \"0x68e79a7bf1e0bc45d"
+  },
+  {
+   "attack": "А2. Підроблений підпис оракула (EIP-712 чужим ключем)",
+   "outcome": "ВІДБИТО",
+   "detail": "(\"execution reverted: Error: VM Exception while processing transaction: reverted with custom error 'InvalidSignature()'\", {'message': \"Error: VM Exception while processing transaction: reverted with c"
+  },
+  {
+   "attack": "А3. Повторне надсилання того самого підписаного результату (replay)",
+   "outcome": "ВІДБИТО",
+   "detail": "(\"execution reverted: Error: VM Exception while processing transaction: reverted with custom error 'InvalidState(1882, 2)'\", {'message': \"Error: VM Exception while processing transaction: reverted wit"
+  },
+  {
+   "attack": "А4. Підміна збереженої анкети на сервері до обробки оракулом",
+   "outcome": "ВІДБИТО",
+   "detail": "статус рішення: integrity_failed; стан позики в ланцюгу: 1 (Requested, оцінку не записано)"
+  },
+  {
+   "attack": "А5. Аномальні вхідні дані (вік 500, сума 999999) в обхід валідації API",
+   "outcome": "ВІДБИТО",
+   "detail": "оракул: anomalous (аномальні вхідні дані: credit_amount=999999 поза допустимими межами 100–60000; age=500 поз)"
+  },
+  {
+   "attack": "А6. Front-running: два кредитори фінансують одну позику в одному блоці",
+   "outcome": "ВІДБИТО (виграв один, другий відкотився без втрати коштів)",
+   "detail": "статуси транзакцій: 1/0; кредитор позики: 0x90F79bf6…"
+  },
+  {
+   "attack": "А7. Скомпрометований ключ оракула після заміни",
+   "outcome": "ВІДБИТО",
+   "detail": "до заміни зловмисник схвалив позику з pd=0 (стан 2); після replaceOracle новий виклик відхилено. Шкода обмежена: не більше 3 відкритих заявок на адресу та сума ≤ 10 ETH; гроші кредиторів ризикують лише якщо вони фінансують"
+  },
+  {
+   "attack": "А8. Часткове погашення (недоплата на 1 wei) для приховання боргу",
+   "outcome": "ВІДБИТО",
+   "detail": "(\"execution reverted: Error: VM Exception while processing transaction: reverted with custom error 'WrongAmount(301622465753424, 301622465753423)'\", {'message': \"Error: VM Exception while processing t"
+  },
+  {
+   "attack": "А9. Маніпуляція анкетою (неправдиві відомості), щоб модель схвалила ризиковану заявку",
+   "outcome": "частково: одна ознака не змінює рішення",
+   "detail": "pd вихідної анкети 0.72; змін однієї ознаки, що дають pd ≤ 0.15: 0 []; найкраща комбінація двох змін: (0.27262300837675113,)"
+  }
+ ],
+ "failures": [
+  {
+   "failure": "Ф1. Оракул недоступний під час подання заявок",
+   "result": "стани під час збою: [1, 1, 1] (усі Requested, нічого не втрачено); після перезапуску: [2, 2, 2]; записів «scored» у журналі: 3 (дублів немає)"
+  },
+  {
+   "failure": "Ф2. API недоступний",
+   "result": "POST /applications: ConnectionError; інтерфейс показує «Сервер API недоступний. Заявку не подано, дані не втрачено» і не надсилає транзакцію (хеш ще не отримано)"
+  },
+  {
+   "failure": "Ф3. Транзакцію відхилено (неправильна сума фінансування)",
+   "result": "(\"execution reverted: Error: VM Exception while processing transaction: reverted with cust; стан позики лишився 2 (Approved), кошти не списано"
+  }
+ ]
+}

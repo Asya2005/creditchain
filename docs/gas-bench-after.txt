@@ -1,0 +1,18 @@
+deploy ModelRegistry                    1007386
+deploy BorrowerReputation                539383
+deploy LoanBook                         2651020
+registerVersion                          163174
+requestLoan (перша заявка адреси)        165646
+requestLoan (наступна заявка адреси)     131446
+submitScore (схвалення)                  110563
+submitScore (відмова)                    115243
+fund                                      88021
+withdraw (позичальник)                    36140
+repay                                    114425
+withdraw (кредитор)                       36140
+cancel                                    31091
+markDefault                               48601
+submitScoreSigned                        116851
+pause                                     47109
+replaceOracle                             53983
+СЦЕНАРІЙ: головний сценарій повністю     550935

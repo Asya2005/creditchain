@@ -1,0 +1,10 @@
+﻿'npx hardhat clean' running (wd: C:\Users\nasni\projects\creditchain)
+'npx hardhat clean --global' running (wd: C:\Users\nasni\projects\creditchain)
+'npx hardhat compile --force' running (wd: C:\Users\nasni\projects\creditchain)
+slither : INFO:Slither:. analyzed (26 contracts with 102 detectors), 0 result(s) found
+At line:5 char:1
++ slither . --filter-paths "node_modules|contracts/test" 2>&1 | Tee-Obj ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:Slither:. ...result(s) found:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

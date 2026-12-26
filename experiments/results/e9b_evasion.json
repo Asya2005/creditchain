@@ -1,0 +1,23 @@
+{
+ "pd_initial": 0.723,
+ "threshold": 0.15,
+ "changes_needed": 3,
+ "path": [
+  {
+   "feature": "checking_status",
+   "new_value": "A14",
+   "pd_after": 0.341
+  },
+  {
+   "feature": "credit_amount",
+   "new_value": 1000,
+   "pd_after": 0.192
+  },
+  {
+   "feature": "duration",
+   "new_value": 6,
+   "pd_after": 0.048
+  }
+ ],
+ "approved": true
+}

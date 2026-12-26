@@ -1,0 +1,23 @@
+{
+  "rf-v1": {
+    "versionId_name": "rf-v1",
+    "modelHash": "0xf3ce221f55141cc47007b7b5ec3454e87db171278ed68d7826650ea3255ab7e1",
+    "cardHash": "0x27e97b6dd14cb0a0ad06161419335568d3d2d9eed88426cb5d4f17deaf3e8c12",
+    "thresholdBps": 1500,
+    "name": "rf-v1"
+  },
+  "mlp-v1": {
+    "versionId_name": "mlp-v1",
+    "modelHash": "0x858de7fc725f54cea16c8702c9229876383c982607ffd71802332ae268ee6aa8",
+    "cardHash": "0x8950a674ff26234ce6989c0c2588d0411aa8af3c21b46a4cf510ec653c60dc01",
+    "thresholdBps": 1300,
+    "name": "mlp-v1"
+  },
+  "rf-v2": {
+    "versionId_name": "rf-v2",
+    "modelHash": "0x72de8c51d64aa79dc13850da2f06cfe454a149d773675587a965aff5e26a637d",
+    "cardHash": "0x088319ecb013548e6c44d955056395395d42caca22ff50398e7a8a2f07616f8f",
+    "thresholdBps": 1500,
+    "name": "rf-v2"
+  }
+}

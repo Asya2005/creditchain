@@ -1,0 +1,20 @@
+{
+  "deploy ModelRegistry": 988359,
+  "deploy BorrowerReputation": 539383,
+  "deploy LoanBook": 2753180,
+  "registerVersion": 163174,
+  "requestLoan (перша заявка адреси)": 165422,
+  "requestLoan (наступна заявка адреси)": 131222,
+  "submitScore (схвалення)": 117063,
+  "submitScore (відмова)": 116309,
+  "fund": 88909,
+  "withdraw (позичальник)": 36189,
+  "repay": 114352,
+  "withdraw (кредитор)": 36189,
+  "cancel": 31383,
+  "markDefault": 48601,
+  "submitScoreSigned": 123351,
+  "pause": 47109,
+  "replaceOracle": 53983,
+  "СЦЕНАРІЙ: головний сценарій повністю": 558124
+}

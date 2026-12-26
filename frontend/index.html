@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreditChain: мікрокредити з ML-оцінкою ризику</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --ink:#1b1f2a; --muted:#677084; --line:#dde1ea; --acc:#3556d8; --ok:#1d8a4f; --bad:#c23a3a; --warn:#b7791f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 "Segoe UI", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#1b2440; color:#fff; padding:12px 24px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; font-weight:600; flex:1; min-width:220px; }
+  nav { background:#fff; border-bottom:1px solid var(--line); padding:0 24px; display:flex; gap:4px; flex-wrap:wrap; }
+  nav button { background:none; color:var(--muted); border-radius:0; border-bottom:3px solid transparent; padding:11px 14px; }
+  nav button.on { color:var(--acc); border-bottom-color:var(--acc); font-weight:600; }
+  main { max-width:1120px; margin:18px auto; padding:0 16px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; }
+  .card h2 { font-size:16px; margin:0 0 10px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 14px; }
+  @media (max-width:820px){ .grid2,.grid3{grid-template-columns:1fr;} }
+  button { font:inherit; border:0; border-radius:7px; padding:7px 14px; background:var(--acc); color:#fff; cursor:pointer; }
+  button.sec { background:#e8ebf5; color:var(--ink); }
+  button.warn { background:var(--warn); } button.bad { background:var(--bad); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input, select { font:inherit; padding:6px 9px; border:1px solid var(--line); border-radius:7px; background:#fff; min-width:0; width:100%; }
+  label { font-size:12.5px; color:var(--muted); display:block; margin-bottom:3px; }
+  .badge { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; font-weight:600; background:#eceef4; color:#444; }
+  .st-1 { background:#fff3cd; color:#8a6100; } .st-2 { background:#e3ebff; color:var(--acc); } .st-3 { background:#fbe1e1; color:var(--bad); }
+  .st-4 { background:#ececec; color:#555; } .st-5 { background:#e0f3f8; color:#0a6b85; } .st-6 { background:#dcf4e6; color:var(--ok); } .st-7 { background:#f6d7d7; color:#8b1d1d; }
+  .b-net-ok { background:#dcf4e6; color:var(--ok); } .b-net-bad { background:#fbe1e1; color:var(--bad); }
+  .muted { color:var(--muted); } .small { font-size:13px; } .mono { font-family:Consolas, monospace; font-size:12.5px; word-break:break-all; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; } th, td { text-align:left; padding:6px 8px; border-bottom:1px solid #eceef4; vertical-align:top; } th { color:var(--muted); font-weight:600; }
+  .loan { border:1px solid var(--line); border-radius:9px; padding:10px 13px; margin-bottom:9px; }
+  .fbar { display:flex; align-items:center; gap:8px; margin:3px 0; font-size:13px; } .fbar .nm { width:200px; } .fbar .bw { flex:1; height:12px; background:#eef0f6; border-radius:4px; position:relative; }
+  .fbar .bw i { position:absolute; top:0; height:100%; border-radius:4px; }
+  #tx { position:sticky; bottom:0; background:#fff; border-top:2px solid var(--line); padding:10px 18px; z-index:5; }
+  .tx-pending { color:var(--warn); } .tx-ok { color:var(--ok); } .tx-err { color:var(--bad); }
+  #log { max-height:140px; overflow:auto; font-size:13px; } #log div { padding:2px 0; border-bottom:1px dashed #eceef4; }
+  #devbar { background:#fff3cd; color:#664d03; padding:6px 24px; font-size:13px; display:none; }
+  .ok { color:var(--ok); font-weight:600; } .no { color:var(--bad); font-weight:600; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="devbar"></div>
+<header>
+  <h1>CreditChain <span class="muted" style="color:#aab3d4;font-weight:400">· мікрокредити з ML-оцінкою ризику</span></h1>
+  <span id="netBadge" class="badge b-net-bad">не підключено</span>
+  <span id="acct" class="mono"></span><span id="roleBadge" class="badge"></span>
+  <button id="btnConnect">Підключити MetaMask</button>
+</header>
+<nav id="tabs">
+  <button data-tab="borrower" class="on">Позичальник</button>
+  <button data-tab="lender">Кредитор</button>
+  <button data-tab="decision">Рішення моделі</button>
+  <button data-tab="audit">Аудит</button>
+  <button data-tab="admin">Адміністратор</button>
+</nav>
+<main>
+  <div id="notice" class="card hidden"></div>
+
+  <!-- ПОЗИЧАЛЬНИК -->
+  <section id="tab-borrower" class="tab">
+    <div class="card">
+      <h2>Нова заявка на мікропозику</h2>
+      <div class="row small" style="margin-bottom:8px"><span class="muted">Приклади:</span>
+        <button class="sec" id="presetGood">Надійний заявник</button><button class="sec" id="presetRisky">Ризикований заявник</button><button class="sec" id="presetBad">Аномальні дані</button></div>
+      <div class="grid3" id="form"></div>
+      <div class="row" style="margin-top:10px">
+        <div style="width:170px"><label>Сума позики, ETH</label><input id="fAmt" type="number" step="0.0001" min="0.0001" value="0.0004"></div>
+        <div style="width:170px"><label>Строк, днів (7–180)</label><input id="fDays" type="number" min="7" max="180" value="30"></div>
+        <div style="align-self:end"><button id="btnRequest" disabled>Подати заявку</button></div>
+      </div>
+      <p class="small muted">Анкета (персональні дані) зберігається на сервері; у блокчейн потрапляє лише її SHA-256.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Мої позики <span id="myCount" class="muted small"></span></h2>
+        <div class="row"><button class="sec" id="myPrev">&larr;</button><span id="myPage" class="small muted"></span><button class="sec" id="myNext">&rarr;</button><button class="sec" id="btnWithdraw">Забрати кошти</button></div></div>
+      <div id="myLoans" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- КРЕДИТОР -->
+  <section id="tab-lender" class="tab hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Схвалені позики, що чекають на фінансування</h2><button class="sec" id="btnLWithdraw">Забрати кошти</button></div>
+      <div id="approved" style="margin-top:10px"></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Мої профінансовані позики</h2><div id="lent"></div></div>
+  </section>
+
+  <!-- РІШЕННЯ МОДЕЛІ -->
+  <section id="tab-decision" class="tab hidden">
+    <div class="card">
+      <div class="row"><div style="width:140px"><label>Номер позики</label><input id="dId" type="number" min="1" value="1"></div>
+        <div style="align-self:end"><button id="btnDecision">Показати рішення</button></div></div>
+      <div id="decisionBox" style="margin-top:12px" class="small muted">Введіть номер позики.</div>
+    </div>
+  </section>
+
+  <!-- АУДИТ -->
+  <section id="tab-audit" class="tab hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Історія рішень (прочитано з блокчейну) <span id="auCount" class="muted small"></span></h2>
+        <div class="row"><button class="sec" id="auPrev">&larr;</button><span id="auPage" class="small muted"></span><button class="sec" id="auNext">&rarr;</button></div></div>
+      <div id="audit" style="margin-top:10px"></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Версії моделей у реєстрі</h2><div id="models"></div></div>
+  </section>
+
+  <!-- АДМІН -->
+  <section id="tab-admin" class="tab hidden">
+    <div class="grid2">
+      <div class="card"><h2>Аварійна зупинка</h2><div id="pauseState" class="small" style="margin-bottom:8px"></div>
+        <div class="row"><button id="btnPause" class="bad">Увімкнути паузу</button><button id="btnUnpause" class="sec">Вимкнути паузу</button></div></div>
+      <div class="card"><h2>Заміна оракула</h2><div class="small muted" style="margin-bottom:6px">Старий втрачає роль, новий отримує.</div>
+        <label>Адреса нового оракула</label><input id="newOracle" placeholder="0x…"><div style="margin-top:8px"><button id="btnOracle" class="warn">Замінити оракула</button></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Ролі</h2><div id="roles" class="small"></div></div>
+  </section>
+
+  <section class="card"><h2>Журнал подій контракту</h2><div id="log" class="small"></div></section>
+</main>
+<div id="tx"><b>Статус транзакції:</b> <span id="txStatus" class="muted">очікування дії</span></div>
+
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="abi.js"></script>
+<script src="deployment.js"></script>
+<script src="mock-provider.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

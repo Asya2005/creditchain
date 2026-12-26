@@ -1,0 +1,16 @@
+{
+ "gas_local": {
+  "requestLoan": 165646,
+  "submitScore": 110563,
+  "fund": 88021,
+  "repay": 114425,
+  "withdraw": 36140
+ },
+ "gas_sepolia_median": {
+  "requestLoan": 498926.0,
+  "submitScore": 376023,
+  "fund": 290461.0,
+  "repay": 288265.0,
+  "withdraw": 50460.0
+ }
+}

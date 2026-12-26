@@ -1,0 +1,25 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "deployer": "0x7528b168cF12BAfF68B69D7929c05eAC43b4D235",
+  "admin": "0x7528b168cF12BAfF68B69D7929c05eAC43b4D235",
+  "oracle": "0x33Ce818A895597F8e7B18EF5Cc585363EB1Fffb3",
+  "ModelRegistry": "0x42e52C04D74DF3620d848015257a47C9D8a49C0c",
+  "BorrowerReputation": "0x54C433276dc2ECF07E2f13E4CdB4cfa083813697",
+  "LoanBook": "0x7111bB7D6de6325A30Cd52f1A3Bb1A09dD1c7B66",
+  "constructorArgs": {
+    "ModelRegistry": [
+      "0x7528b168cF12BAfF68B69D7929c05eAC43b4D235"
+    ],
+    "BorrowerReputation": [
+      "0x7528b168cF12BAfF68B69D7929c05eAC43b4D235"
+    ],
+    "LoanBook": [
+      "0x7528b168cF12BAfF68B69D7929c05eAC43b4D235",
+      "0x33Ce818A895597F8e7B18EF5Cc585363EB1Fffb3",
+      "0x42e52C04D74DF3620d848015257a47C9D8a49C0c",
+      "0x54C433276dc2ECF07E2f13E4CdB4cfa083813697"
+    ]
+  },
+  "deployedAtBlock": 12416680
+}

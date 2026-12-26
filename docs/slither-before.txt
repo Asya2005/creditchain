@@ -1,0 +1,47 @@
+﻿'npx hardhat clean' running (wd: C:\Users\nasni\projects\creditchain)
+'npx hardhat clean --global' running (wd: C:\Users\nasni\projects\creditchain)
+'npx hardhat compile --force' running (wd: C:\Users\nasni\projects\creditchain)
+slither : INFO:Detectors:
+At line:6 char:1
++ slither . --filter-paths "node_modules|contracts/test" 2>&1 | Tee-Obj ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:Detectors::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Detector: incorrect-equality
+ModelRegistry.getVersion(bytes32) (contracts/ModelRegistry.sol#108-112) uses a dangerous strict equality:
+	- v.registeredAt == 0 (contracts/ModelRegistry.sol#110)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in LoanBook.markDefault(uint256) (contracts/LoanBook.sol#237-244):
+	External calls:
+	- reputation.recordDefault(l.borrower,l.principal) (contracts/LoanBook.sol#242)
+	Event emitted after the call(s):
+	- LoanDefaulted(id,l.lender) (contracts/LoanBook.sol#243)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+LoanBook.fund(uint256) (contracts/LoanBook.sol#202-217) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > l.scoredAt + APPROVAL_TTL (contracts/LoanBook.sol#205)
+LoanBook.repay(uint256) (contracts/LoanBook.sol#221-233) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > l.fundedAt + uint256(l.durationDays) * 86400 (contracts/LoanBook.sol#225)
+LoanBook.markDefault(uint256) (contracts/LoanBook.sol#237-244) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp <= l.fundedAt + uint256(l.durationDays) * 86400 + GRACE_PERIOD (contracts/LoanBook.sol#240)
+LoanBook.submitScoreSigned(uint256,uint256,bytes32,bytes32,uint256,bytes) (contracts/LoanBook.sol#274-287) uses timesta
+mp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > deadline (contracts/LoanBook.sol#282)
+ModelRegistry.getVersion(bytes32) (contracts/ModelRegistry.sol#108-112) uses timestamp for comparisons
+	Dangerous comparisons:
+	- v.registeredAt == 0 (contracts/ModelRegistry.sol#110)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in LoanBook.withdraw() (contracts/LoanBook.sol#247-255):
+	- (ok,None) = msg.sender.call{value: amount}() (contracts/LoanBook.sol#252)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:. analyzed (26 contracts with 102 detectors), 8 result(s) found
