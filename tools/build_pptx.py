@@ -104,7 +104,7 @@ pic(s, "exp-02-gas-scaling", 17.0, 3.0, w=16.4)
 allsp = [x for v in sp["ops"].values() for x in v]
 text(s, 1.5, 13.0, 31, 5, [f"Sepolia: медіана {st.median(allsp):.1f} с (слот), повний сценарій ≈ {st.median([x['total_s'] for x in sp['scenarios']]):.0f} с; локально ≈ {st.median([x['total_s'] for x in loc['scenarios']]):.1f} с.",
                           "Газ requestLoan не залежить від кількості записів; registerVersion лінійно від довжини назви.",
-                          "Газ у Sepolia в 2–4 рази більший, ніж у Hardhat: вимірювати треба на цільовій мережі."], 15)
+                          "Газ у Sepolia у 1,4–3,4 раза більший, ніж у Hardhat: вимірювати треба на цільовій мережі."], 15)
 
 # 9
 s = slide("Навантаження: вузьке місце й оптимізація", 9)

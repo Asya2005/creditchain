@@ -28,8 +28,11 @@ def sep(n):
 
 
 class Report:
-    def __init__(self, lab_no, topic, numbers=None, dry=False, discipline=DISCIPLINE):
+    def __init__(self, lab_no, topic, numbers=None, dry=False, discipline=DISCIPLINE, texts=None, pages=None):
         self.dry = dry
+        self.prev_texts = texts or ""
+        self.texts = []
+        self.pages = pages or {}
         self.numbers = numbers if numbers is not None else {}
         self.newnum = {}
         self.nfig = self.ntab = 0
@@ -84,6 +87,7 @@ class Report:
             self.d.add_paragraph(text, style=self.d.styles["Heading 3"])
 
     def P(self, text):
+        self.texts.append(text)
         if not self.dry:
             return self.d.add_paragraph(text)
 
@@ -146,17 +150,42 @@ class Report:
         base = min(len(l) - len(l.lstrip()) for l in out if l.strip())
         self.CODE("\n".join(l[base:] for l in out), size)
 
+    def CODE_JSFN(self, path, name, size=7.5):
+        lines = open(os.path.join(ROOT, path), encoding="utf-8").read().splitlines()
+        start = next(i for i, l in enumerate(lines) if f"function {name}(" in l)
+        depth, out, seen = 0, [], False
+        for l in lines[start:]:
+            out.append(l)
+            depth += l.count("{") - l.count("}")
+            seen = seen or "{" in l
+            if seen and depth == 0:
+                break
+        base = min(len(l) - len(l.lstrip()) for l in out if l.strip())
+        self.CODE("\n".join(l[base:] for l in out), size)
+
     # ---------------------------------------------------------- рисунок
     def FIG(self, key, caption, width=16.0, fname=None):
         self.nfig += 1
         self.newnum[key] = f"{self.nfig}"
         if self.dry:
             return
+        if not self._mentioned("рисун", self.nfig):
+            self.d.add_paragraph(f"На рисунку {self.nfig} наведено: " + (caption[0].lower() + caption[1:] if caption.split()[0].isalpha() and caption.split()[0][0].isupper() and not caption.split()[0].isupper() and all(("а" <= c.lower() <= "я") or c.lower() in "іїєґ" for c in caption.split()[0]) else caption) + ".")
         path = os.path.join(SCR, (fname or key) + ".png")
         p = self.d.add_paragraph(style=self.d.styles["Picture"])
         p.paragraph_format.keep_with_next = True
         p.add_run().add_picture(path, width=Cm(width))
         self.d.add_paragraph(f"Рисунок {self.nfig} – {caption}", style=self.d.styles["Figure caption"])
+
+    def _mentioned(self, kind, n):
+        import re as _re
+        pat = rf"(?i)\b{kind}[а-яі]*\s+(?:[\d.,\sі–-]*?\b)?{n}\b|\bрис\.\s*{n}\b" if kind == "рисун" else rf"(?i)\b{kind}[а-яі]*\s+(?:[\d.,\sі–-]*?\b)?{n}\b"
+        return bool(_re.search(pat, self.prev_texts))
+
+    def _leadin(self, kind_word, n, caption):
+        w = caption.split()[0]
+        cap = caption[0].lower() + caption[1:] if (w[0].isupper() and w.isalpha() and not w.isupper() and all("а" <= c.lower() <= "я" or c.lower() in "іїєґ" for c in w)) else caption
+        return f"{kind_word} {n}: {cap}."
 
     def CONCL(self, text):
         """Висновок під графіком (обов'язковий за методичкою)."""
@@ -170,6 +199,8 @@ class Report:
         if self.dry:
             return
         d = self.d
+        if key != "self" and not self._mentioned("таблиц", self.ntab):
+            d.add_paragraph(f"У таблиці {self.ntab} наведено: " + (caption[0].lower() + caption[1:] if caption.split()[0].isalpha() and caption.split()[0][0].isupper() and not caption.split()[0].isupper() and all(("а" <= c.lower() <= "я") or c.lower() in "іїєґ" for c in caption.split()[0]) else caption) + ".")
         d.add_paragraph(f"Таблиця {self.ntab} – {caption}", style=d.styles["Table caption"])
         t = d.add_table(rows=1 + len(data), cols=len(headers))
         tbl = t._tbl
@@ -196,6 +227,7 @@ class Report:
                 cell.width = docx.shared.Twips(tw[ci])
                 par = cell.paragraphs[0]
                 par.style = d.styles["Cell"]
+                val = self._with_pages(str(val)) if (key == "self" and ci == len(row) - 1) else val
                 run = par.add_run(str(val))
                 if size:
                     run.font.size = Pt(size)
@@ -205,6 +237,22 @@ class Report:
                 elif ci in center_cols:
                     par.alignment = 1
         d.add_paragraph()
+
+    def _with_pages(self, text):
+        """Додає номери сторінок до посилань «рисунок N», «таблиця N», «рисунки N, M» і «розділ X.Y»."""
+        import re as _re
+        if not self.pages:
+            return text
+
+        def fig(m):
+            nums = _re.findall(r"\d+", m.group(0))
+            pg = [str(self.pages.get(("Рисунок" if m.group(1).startswith(("рис")) else "Таблиця") + " " + n, "?")) for n in nums]
+            return m.group(0) + " (стор. " + ", ".join(pg) + ")"
+        text = _re.sub(r"(рис[а-яі]*\.?|таблиц[а-яі]*)\s+(\d+(?:\s*[,–-]\s*\d+)*)", fig, text)
+        def sec(m):
+            return m.group(0) + f" (стор. {self.pages.get('§' + m.group(0), '?')})" if ("§" + m.group(0)) in self.pages else m.group(0)
+        text = _re.sub(r"(?<![\d.,])\d\.\d{1,2}(?![\d.,])", sec, text)
+        return text
 
     def finish(self, out_name, title):
         if self.dry:
@@ -216,12 +264,46 @@ class Report:
         print("збережено", path)
 
 
+def export_pages(path):
+    """Експорт у PDF через Word і карта сторінок для рисунків, таблиць і заголовків."""
+    import re as _re
+    import subprocess, tempfile
+    pdf = os.path.join(tempfile.gettempdir(), "lab_tmp.pdf")
+    ps = ("$w=New-Object -ComObject Word.Application;$w.Visible=$false;$w.DisplayAlerts=0;"
+          f"$d=$w.Documents.Open('{path}',$false,$true);$d.ExportAsFixedFormat('{pdf}',17);$d.Close($false);$w.Quit()")
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps], check=True, capture_output=True, timeout=240)
+        import pymupdf
+        doc = pymupdf.open(pdf)
+    except Exception as e:  # noqa: BLE001
+        print("сторінки не визначено:", e)
+        return {}
+    pages = {}
+    for i, pg in enumerate(doc, 1):
+        for ln in pg.get_text().splitlines():
+            m = _re.match(r"^(Рисунок|Таблиця)\s+(\d+)\s+–", ln.strip())
+            if m:
+                pages.setdefault(f"{m.group(1)} {m.group(2)}", i)
+            m = _re.match(r"^(\d\.\d{1,2})\s+\S", ln.strip())
+            if m and i > 2:
+                pages.setdefault("§" + m.group(1), i)
+    return pages
+
+
 def build(lab_no, topic, out_name, content):
-    """Два проходи: перший збирає номери рисунків і таблиць, другий формує документ."""
-    r1 = Report(lab_no, topic, dry=True)
+    """Проходи: 1) нумерація, 2) збір текстів (для посилань), 3) документ, 4) документ із номерами сторінок у самоперевірці."""
+    r0 = Report(lab_no, topic, dry=True)
+    content(r0)
+    nums = dict(r0.newnum)
+    r1 = Report(lab_no, topic, numbers=nums, dry=True)
     content(r1)
-    nums = {**{k: v for k, v in r1.newnum.items()}}
-    r2 = Report(lab_no, topic, numbers=nums)
+    texts = "\n".join(r1.texts)
+    r2 = Report(lab_no, topic, numbers=nums, texts=texts)
     content(r2)
     r2.finish(out_name, f"Лабораторна робота №{lab_no}. {topic}")
+    pages = export_pages(os.path.join(OUTDIR, out_name))
+    if pages:
+        r3 = Report(lab_no, topic, numbers=nums, texts=texts, pages=pages)
+        content(r3)
+        r3.finish(out_name, f"Лабораторна робота №{lab_no}. {topic}")
     assert r2.newnum == nums, "нумерація змінилась між проходами"

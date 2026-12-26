@@ -16,6 +16,6 @@ REFS = [
  "Platt J. Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods. Advances in Large Margin Classifiers. MIT Press, 1999. P. 61–74.",
  "Nadeau C., Bengio Y. Inference for the Generalization Error. Machine Learning. 2003. Vol. 52. P. 239–281.",
  "Feist J., Grieco G., Groce A. Slither: A Static Analysis Framework for Smart Contracts. WETSEB 2019. IEEE/ACM.",
- "Etherscan Sepolia Testnet Explorer. URL: https://sepolia.etherscan.io/ (адреси контрактів: розділ 3.9 звіту ЛР 2).",
+ "Etherscan Sepolia Testnet Explorer. URL: https://sepolia.etherscan.io/ (адреси контрактів: розділ 4.8 звіту ЛР 2).",
 ]
 def ref(*ns): return "[" + ", ".join(str(n) for n in ns) + "]"
