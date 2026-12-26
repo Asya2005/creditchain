@@ -9,7 +9,16 @@ jobs:
         with: { node-version: 20, cache: npm }
       - run: npm ci
       - run: npx hardhat compile
-      - run: npx hardhat test
+      - name: Hardhat tests
+        run: |
+          set +e
+          npx hardhat test > test.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "::error title=hardhat test failed::$(grep -n -A12 -E 'failing|Error' test.log | head -60 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')"
+          fi
+          tail -5 test.log
+          exit $code
       - run: npx hardhat coverage
   python:
     runs-on: ubuntu-latest
