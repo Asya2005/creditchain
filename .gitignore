@@ -21,3 +21,4 @@ docs/*.log
 experiments/results/*.log
 ml/data/raw/*.zip
 ml/data/raw/german.data-numeric
+npm-install.log
